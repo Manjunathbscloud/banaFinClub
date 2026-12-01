@@ -1268,6 +1268,7 @@ button:focus-visible {
 .pc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pc-info strong { font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pc-info span   { font-size: 11px; color: var(--muted); }
+.pc-info .pc-split { font-variant-numeric: tabular-nums; white-space: normal; }
 
 .pc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 .pc-amount { font-size: 14px; font-weight: 700; color: var(--ink); }

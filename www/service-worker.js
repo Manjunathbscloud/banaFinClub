@@ -1,4 +1,4 @@
-const CACHE_NAME = "banakar-finclub-v454";
+const CACHE_NAME = "banakar-finclub-v455";
 const APP_SHELL = [
   "./",
   "./index.html",

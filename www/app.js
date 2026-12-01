@@ -1287,6 +1287,18 @@ function memberMonthlyDue(member) {
   return expectedMonthlyDeposit(member, dueMonth) + memberMonthlyInterest(member.id) + memberEmiMonthly(member);
 }
 
+// The same three parts memberMonthlyDue adds up, for showing the split (display only).
+function memberDueBreakdownText(member) {
+  const dueMonth = currentMonth() < activeYearCutoffMonth() ? activeYearCutoffMonth() : currentMonth();
+  const deposit = expectedMonthlyDeposit(member, dueMonth);
+  const interest = memberMonthlyInterest(member.id);
+  const emi = memberEmiMonthly(member);
+  const parts = [`Deposit ${money(deposit)}`];
+  if (interest) parts.push(`Interest ${money(interest)}`);
+  if (emi) parts.push(`EMI ${money(emi)}`);
+  return parts.join(" + ");
+}
+
 // The clearing month's interest is paid with that month's regular payment (principal is
 // paid separately), so a cleared loan still counts for the month it was cleared in.
 function loanOpenIn(loan, month) {
@@ -4380,6 +4392,7 @@ function renderAdmin() {
                       <div class="pc-info">
                         <strong>${escapeHtml(member.name)}</strong>
                         <span>${isPaid ? `Next: 1–5 ${nextMonthName}` : isNA ? "Not applicable this month" : `Due: ${due}`}</span>
+                        ${isNA ? "" : `<span class="pc-split">${escapeHtml(memberDueBreakdownText(member))}</span>`}
                       </div>
                       <div class="pc-right">
                         <span class="pc-amount">${isNA ? "—" : due}</span>
