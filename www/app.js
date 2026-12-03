@@ -4391,7 +4391,7 @@ function renderAdmin() {
                       <div class="pc-avatar ${(isPaid || isNA) ? "pc-avatar-paid" : "pc-avatar-pending"}">${escapeHtml(initials)}</div>
                       <div class="pc-info">
                         <strong>${escapeHtml(member.name)}</strong>
-                        <span>${isPaid ? `Next: 1–5 ${nextMonthName}` : isNA ? "Not applicable this month" : `Due: ${due}`}</span>
+                        <span>${isPaid ? `Next: 1–${Number(state.settings.dueDay || 10)} ${nextMonthName}` : isNA ? "Not applicable this month" : `Due: ${due}`}</span>
                         ${isNA ? "" : `<span class="pc-split">${escapeHtml(memberDueBreakdownText(member))}</span>`}
                       </div>
                       <div class="pc-right">
