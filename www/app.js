@@ -8154,17 +8154,9 @@ function showMarkPaymentModal(memberId) {
   // Keep only months with no paid record AND where something is actually owed
   const unpaidMonths = allMonths.filter(m => {
     if (state.monthlyPayments.find(p => p.memberId === memberId && p.month === m && p.status === "paid")) return false;
-    const [yr, mn] = m.split("-").map(Number);
-    const tempMember = { ...member };
-    const monthNum = mn;
-    // Check if due is 0 for this specific month (e.g. president in December)
-    const dueForMonth = (() => {
-      if (monthNum !== 12) return state.settings.monthlyDeposit;
-      if (member.role === "president") return state.settings.presidentDecemberDeposit || 0;
-      if (member.role === "vice_president") return state.settings.vicePresidentDecemberDeposit || 0;
-      return state.settings.monthlyDeposit;
-    })();
-    return dueForMonth > 0;
+    // The whole due for that month: deposit + loan interest + EMI. The President's December
+    // deposit is ₹0, but any loan interest is still owed, so the month stays payable.
+    return memberDueForMonth(member, m).total > 0;
   });
 
   if (!unpaidMonths.length) { showToast(`${member.name} has no pending months.`); return; }
