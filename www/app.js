@@ -6839,12 +6839,8 @@ async function requestExtension(loanId) {
   }));
 
   const memberName = loanMemberName(loan);
-  await notifyAdmin(
-    "loan_extension_requested",
-    "Loan extension requested",
-    `${memberName} has requested a 1-year extension for their loan of ${money(loan.amount)} (renewal: ${loanRenewalDate(loan) || "-"}).`,
-    loanId
-  );
+  // The President and every other active member are told by the database itself
+  // (trigger trg_extension_request_notify_all, dev/extension_request_notify_all.sql).
 
   await addLiveAudit(`${memberName} requested loan extension for ${money(loan.amount)}.`, "loan_extension_requested");
   await loadLiveState();
