@@ -6742,6 +6742,7 @@ async function approveLoan(id) {
         id
       );
     }
+    await announceLoanDecision(request, `${member?.name || "A member"}'s ${loanType === "emi" ? `EMI loan of ${money(request.amount)} (${tenure} months)` : `loan of ${money(request.amount)}`} has been approved.`, "Loan approved", id);
     await _silentResetAcks();
     await loadLiveState();
     await insertStatement("debit", request.amount, `${member?.name || "Member"} debited`, id);
@@ -6769,6 +6770,7 @@ async function rejectLoan(id) {
     }).eq("id", id));
     await addLiveAudit(`Rejected loan request for ${memberById(request.memberId)?.name}.`, "loan_rejected");
     await notifyMember(request.memberId, "loan_rejected", "Loan request not approved", `Your ${request.loanType === "emi" ? "EMI loan" : "loan"} request of ${money(request.amount)} could not be approved at this time. Please contact the admin for more information.`);
+    await announceLoanDecision(request, `${memberById(request.memberId)?.name || "A member"}'s ${request.loanType === "emi" ? "EMI loan" : "loan"} request of ${money(request.amount)} was not approved.`, "Loan request not approved", id);
     await loadLiveState();
     render();
     return;
@@ -6778,6 +6780,14 @@ async function rejectLoan(id) {
   state.audit.push({ id: uid("a"), date: today(), text: `Rejected loan request for ${memberById(request.memberId)?.name}.` });
   saveState();
   render();
+}
+
+// Tell every other active member about a loan decision (in-app + SMS + push).
+// Uses the announcement type the notify-email function already sends by SMS/push.
+async function announceLoanDecision(request, body, title, relatedId) {
+  for (const m of state.members.filter(x => x.status === "active" && x.id !== request.memberId)) {
+    await notifyMember(m.id, "loan_extension_announcement", title, body, relatedId);
+  }
 }
 
 const TEST_MODE_SUPPRESS_BROADCAST = true; // set false before going live
