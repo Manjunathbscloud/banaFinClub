@@ -5141,8 +5141,10 @@ document.addEventListener("click", async (event) => {
 
   if (action.dataset.action === "pay-now") {
     const amount = action.dataset.amount;
-    const now = new Date();
-    const note = `Monthly deposit ${now.toLocaleString("en-IN", { month: "short", year: "numeric" })}`;
+    const payMonth = action.dataset.month || currentMonth();
+    const note = `Monthly due ${new Date(`${payMonth}-01T00:00:00`).toLocaleString("en-IN", { month: "short", year: "numeric" })}`;
+    document.getElementById("due-breakdown-sheet")?.remove();
+    document.body.style.overflow = "";
     const upiUrl = `upi://pay?pa=${encodeURIComponent(ASSOCIATION_UPI_ID)}&pn=${encodeURIComponent(ASSOCIATION_UPI_NAME)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
     localStorage.setItem(`payInitiated_${currentMonth()}`, "1");
     window.location.href = upiUrl;
@@ -6056,6 +6058,11 @@ function showDueBreakdownSheet() {
           <span style="font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);">${money(total)}</span>
         </div>
         ${isPaid ? `<div style="margin:0 16px;padding:10px 14px;background:#dcfce7;border-radius:8px;font-size:13px;font-weight:600;color:#15803d;text-align:center;">✓ Paid for ${fmtMonthYearShort(month)}</div>` : ""}
+        ${!isPaid && total > 0 && !isDemoUser() ? `
+          <div style="margin:4px 16px 0;">
+            <button class="primary" type="button" data-action="pay-now" data-amount="${total}" data-month="${month}" style="width:100%;font-size:15px;">Pay ${money(total)} now</button>
+            <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.5;">Opens your UPI app (GPay, PhonePe, Paytm…) with the amount filled in. After paying, share the screenshot with the admin.</p>
+          </div>` : ""}
       </div>
     </div>`;
   document.body.appendChild(modal);
