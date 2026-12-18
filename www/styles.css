@@ -1207,6 +1207,10 @@ button:focus-visible {
 
 .pay-now-btn:active { opacity: 0.85; transform: scale(0.96); }
 
+.due-status { display: block; margin-top: 4px; font-size: 11px; font-weight: 700; }
+.due-upcoming { color: #fcd34d; }
+.due-overdue  { color: #fca5a5; }
+
 .awaiting-label {
   display: block;
   margin-top: 4px;

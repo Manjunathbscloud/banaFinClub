@@ -826,12 +826,22 @@ function parseRupeeAmount(value) {
   return Math.round(Number(normalized));
 }
 
+// Dates follow India time (IST), not UTC: otherwise from 00:00 to 05:30 IST the app
+// still showed yesterday's date and, on the 1st, the previous month.
+const IST_DATE_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  return IST_DATE_FORMAT.format(new Date()); // YYYY-MM-DD
 }
 
 function currentMonth() {
-  return new Date().toISOString().slice(0, 7);
+  return today().slice(0, 7);
+}
+
+// Same calendar date one year later (29 Feb → 28 Feb).
+function oneYearAfter(dateStr) {
+  const [y, m, d] = dateStr.split("-");
+  const day = m === "02" && d === "29" ? "28" : d;
+  return `${Number(y) + 1}-${m}-${day}`;
 }
 
 function uid(prefix) {
@@ -2067,7 +2077,7 @@ function renderHome() {
             <p class="dash-summary-sub">Sri Mukkanneshwara Associate</p>
           </div>
         </div>
-        <span class="badge warn">Active</span>
+        <span class="badge good">Active</span>
       </div>
       <div class="dash-summary-grid">
         <div class="dash-summary-col">
@@ -2092,7 +2102,17 @@ function renderHome() {
             ? `<small style="display:block;color:#4ade80;font-weight:700;">✓ Paid</small>`
             : payInitiated
               ? `<small class="awaiting-label" style="display:block;">⏳ Awaiting approval</small>`
-              : ""}
+              : monthlyDue > 0
+                ? (() => {
+                    // Display only: when this month's due is (or was) expected.
+                    const dueDay = Number(state.settings.dueDay || 10);
+                    const dayNow = Number(today().slice(8, 10));
+                    const monName = new Date(`${currentMonth()}-01T00:00:00`).toLocaleString("en-IN", { month: "short" });
+                    return dayNow > dueDay
+                      ? `<small class="due-status due-overdue">⚠ Overdue · was due ${dueDay} ${monName}</small>`
+                      : `<small class="due-status due-upcoming">Due by ${dueDay} ${monName}</small>`;
+                  })()
+                : ""}
           <span class="due-tap-btn">View breakdown <span aria-hidden="true">›</span></span>
         </div>
       </div>
@@ -6685,9 +6705,7 @@ async function approveLoan(id) {
   const member = memberById(request.memberId);
   const loanType = request.loanType || "full";
   const tenure = request.tenureMonths || null;
-  const renewalDate = new Date();
-  renewalDate.setFullYear(renewalDate.getFullYear() + 1);
-  const renewalDateStr = renewalDate.toISOString().slice(0, 10);
+  const renewalDateStr = oneYearAfter(today());
   const interestRate = loanType === "emi"
     ? Number(state.settings.emiLoanInterestRateMonthly || 1.25)
     : Number(state.settings.loanInterestRateMonthly || 1.25);
